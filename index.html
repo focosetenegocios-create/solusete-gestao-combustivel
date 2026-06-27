@@ -6,8 +6,9 @@
 <title>Solusete — Gestão de Combustível</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#0f1623;--surface:#1a2235;--surface-2:#1f2a40;--border:#263044;--border-soft:#1e2a3a;--text-1:#f1f5f9;--text-2:#94a3b8;--text-3:#64748b;--blue:#3b82f6;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--fuel-gc:#3b82f6;--fuel-ga:#8b5cf6;--fuel-et:#22c55e;--fuel-d10:#f59e0b;--fuel-d500:#f97316;--radius:12px}
+:root{--bg:#0f1623;--surface:#1a2235;--surface-2:#1f2a40;--border:#263044;--border-soft:#1e2a3a;--text-1:#f1f5f9;--text-2:#94a3b8;--text-3:#64748b;--blue:#3b82f6;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--fuel-gc:#3b82f6;--fuel-ga:#8b5cf6;--fuel-et:#22c55e;--fuel-d10:#f59e0b;--fuel-d500:#f97316;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.4)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text-1);font-family:'Inter','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased}
 .fade-in{opacity:0;transform:translateY(12px);animation:fadeUp .45s ease forwards}
 @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
@@ -18,6 +19,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(15,22,35,.9);backdrop-fi
 .logo-tag{font-size:11px;color:var(--text-3);font-weight:400;letter-spacing:.5px}
 .header-center{flex:1;display:flex;justify-content:center}
 .posto-select{background:var(--surface);border:1px solid var(--border);color:var(--text-1);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;outline:none;transition:border-color .2s;min-width:240px}
+.posto-select:focus{border-color:var(--blue)}
 .header-right{display:flex;align-items:center;gap:16px;flex-shrink:0}
 .live-indicator{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-weight:500}
 .live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse-dot 2s ease-in-out infinite}
@@ -30,12 +32,14 @@ header{position:sticky;top:0;z-index:50;background:rgba(15,22,35,.9);backdrop-fi
 .date-badge{font-size:12px;color:var(--text-3);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 10px}
 .alerts{display:flex;flex-wrap:wrap;gap:8px}
 .alert{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:500;border:1px solid transparent}
+.alert-icon{font-size:13px;flex-shrink:0}
 .alert--critical{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);color:#fca5a5}
 .alert--warning{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);color:#fcd34d}
 .alert--ok{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.18);color:#86efac}
 .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s;animation:fadeUp .4s ease both}
 .kpi-card:hover{border-color:var(--blue)}
+.kpi-card:nth-child(1){animation-delay:.05s}.kpi-card:nth-child(2){animation-delay:.10s}.kpi-card:nth-child(3){animation-delay:.15s}.kpi-card:nth-child(4){animation-delay:.20s}.kpi-card:nth-child(5){animation-delay:.25s}.kpi-card:nth-child(6){animation-delay:.30s}
 .kpi-label{font-size:11.5px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px}
 .kpi-value{font-size:26px;font-weight:700;color:var(--text-1);line-height:1;font-variant-numeric:tabular-nums}
 .kpi-meta{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-3)}
@@ -49,8 +53,10 @@ header{position:sticky;top:0;z-index:50;background:rgba(15,22,35,.9);backdrop-fi
 .chip-blue{background:rgba(59,130,246,.15);color:#93c5fd}
 .chip-green{background:rgba(34,197,94,.12);color:#86efac}
 .chip-amber{background:rgba(245,158,11,.12);color:#fcd34d}
+.chip-red{background:rgba(239,68,68,.12);color:#fca5a5}
 .tanks-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .tank-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;text-align:center;transition:border-color .2s;animation:fadeUp .45s ease both}
+.tank-card:hover{border-color:var(--blue)}
 .tank-name{font-size:11.5px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px}
 .tank-gauge-wrap{position:relative;width:110px;height:110px;margin:0 auto 12px}
 .tank-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -68,83 +74,130 @@ header{position:sticky;top:0;z-index:50;background:rgba(15,22,35,.9);backdrop-fi
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3);padding-bottom:10px;border-bottom:1px solid var(--border-soft)}
 tbody td{padding:10px 0;color:var(--text-2);border-bottom:1px solid var(--border-soft)}
+tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{color:var(--text-1)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
 td.num{font-variant-numeric:tabular-nums;text-align:right}
 .section{display:flex;flex-direction:column;gap:10px}
 footer{border-top:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--text-3)}
 footer strong{color:var(--blue);font-weight:600}
-@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.tanks-grid{grid-template-columns:repeat(3,1fr)}.grid-3{grid-template-columns:1fr 1fr}}
-@media(max-width:860px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-2-r,.grid-3{grid-template-columns:1fr}.header-center{display:none}}
-@media(max-width:560px){.kpi-grid,.tanks-grid{grid-template-columns:1fr 1fr}.kpi-value{font-size:22px}}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.tanks-grid{grid-template-columns:repeat(3,1fr)}.grid-3{grid-template-columns:1fr 1fr}.grid-3 .card:last-child{grid-column:span 2}}
+@media(max-width:860px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-2-r,.grid-3{grid-template-columns:1fr}.grid-3 .card:last-child{grid-column:span 1}.header-center{display:none}}
+@media(max-width:560px){.page{padding:16px 14px 40px;gap:20px}.kpi-grid,.tanks-grid{grid-template-columns:1fr 1fr}.kpi-value{font-size:22px}header{padding:0 14px}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
 </style>
 </head>
 <body>
 <header>
-  <a class="logo" href="#"><div class="logo-mark">&#x26FD;</div><div><div class="logo-name">Solusete</div><div class="logo-tag">Gestão de Combustível</div></div></a>
-  <div class="header-center"><select class="posto-select"><option>Posto Central — Av. Brasil, 1200</option><option>Posto Norte — Rod. BR-116, km 42</option><option>Posto Sul — Av. Independência, 890</option></select></div>
-  <div class="header-right"><div class="live-indicator"><div class="live-dot"></div>Tempo real</div><div class="clock" id="clock">--:--:--</div></div>
+  <a class="logo" href="#"><div class="logo-mark">⛽</div><div><div class="logo-name">Solusete</div><div class="logo-tag">Gestão de Combustível</div></div></a>
+  <div class="header-center">
+    <select class="posto-select" aria-label="Selecionar posto">
+      <option>📍 Posto Central — Av. Brasil, 1200</option>
+      <option>📍 Posto Norte — Rod. BR-116, km 42</option>
+      <option>📍 Posto Sul — Av. Independência, 890</option>
+    </select>
+  </div>
+  <div class="header-right">
+    <div class="live-indicator"><div class="live-dot"></div>Tempo real</div>
+    <div class="clock" id="clock" aria-live="polite">--:--:--</div>
+  </div>
 </header>
 <main class="page">
-  <div class="page-header fade-in"><div><div class="page-title">Painel de Controle</div><div class="page-sub">Monitoramento de estoque, vendas e operações</div></div><div class="date-badge" id="dateBadge">—</div></div>
-  <div class="alerts fade-in">
-    <div class="alert alert--critical">&#9888; Diesel S500 abaixo de 15% — solicitar reabastecimento</div>
-    <div class="alert alert--warning">&#8593; Variação de estoque do Etanol acima do esperado (+2,1%)</div>
-    <div class="alert alert--ok">&#10003; Todas as bombas operando normalmente</div>
+  <div class="page-header fade-in">
+    <div><div class="page-title">Painel de Controle</div><div class="page-sub">Monitoramento de estoque, vendas e operações</div></div>
+    <div class="date-badge" id="dateBadge">—</div>
   </div>
-  <section class="section"><div class="section-label">Indicadores do dia</div><div class="kpi-grid">
-    <div class="kpi-card"><div class="kpi-label">Volume vendido</div><div class="kpi-value" id="kpi-vol">—</div><div class="kpi-meta"><span class="badge-up">&#9650; 8,4%</span> vs ontem</div><div class="kpi-accent-bar" style="background:var(--blue)"></div></div>
-    <div class="kpi-card"><div class="kpi-label">Faturamento</div><div class="kpi-value" id="kpi-fat">—</div><div class="kpi-meta"><span class="badge-up">&#9650; 11,2%</span> vs ontem</div><div class="kpi-accent-bar" style="background:var(--green)"></div></div>
-    <div class="kpi-card"><div class="kpi-label">Abastecimentos</div><div class="kpi-value" id="kpi-abs">—</div><div class="kpi-meta"><span class="badge-up">&#9650; 5,7%</span> vs ontem</div><div class="kpi-accent-bar" style="background:#8b5cf6"></div></div>
-    <div class="kpi-card"><div class="kpi-label">Preço médio / L</div><div class="kpi-value" id="kpi-preco">—</div><div class="kpi-meta"><span class="badge-flat">—</span> estável</div><div class="kpi-accent-bar" style="background:var(--amber)"></div></div>
-    <div class="kpi-card"><div class="kpi-label">Variação de estoque</div><div class="kpi-value" id="kpi-var">—</div><div class="kpi-meta"><span class="badge-down">&#8593;</span> Etanol</div><div class="kpi-accent-bar" style="background:var(--red)"></div></div>
-    <div class="kpi-card"><div class="kpi-label">Bombas ativas</div><div class="kpi-value" id="kpi-bombas">—</div><div class="kpi-meta"><span class="badge-up">&#10003;</span> 100%</div><div class="kpi-accent-bar" style="background:var(--green)"></div></div>
-  </div></section>
-  <section class="section"><div class="section-label">Nível dos tanques</div><div class="tanks-grid">
-    <div class="tank-card"><div class="tank-name">Gasolina Comum</div><div class="tank-gauge-wrap"><canvas id="g-gc"></canvas><div class="tank-center"><div class="tank-pct">72%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">18.000 / 25.000 L</div><div class="tank-status status-ok">Normal</div></div>
-    <div class="tank-card"><div class="tank-name">Gasolina Aditivada</div><div class="tank-gauge-wrap"><canvas id="g-ga"></canvas><div class="tank-center"><div class="tank-pct">58%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">14.500 / 25.000 L</div><div class="tank-status status-ok">Normal</div></div>
-    <div class="tank-card"><div class="tank-name">Etanol</div><div class="tank-gauge-wrap"><canvas id="g-et"></canvas><div class="tank-center"><div class="tank-pct">45%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">11.250 / 25.000 L</div><div class="tank-status status-low">Atenção</div></div>
-    <div class="tank-card"><div class="tank-name">Diesel S10</div><div class="tank-gauge-wrap"><canvas id="g-d10"></canvas><div class="tank-center"><div class="tank-pct">83%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">20.750 / 25.000 L</div><div class="tank-status status-ok">Normal</div></div>
-    <div class="tank-card"><div class="tank-name">Diesel S500</div><div class="tank-gauge-wrap"><canvas id="g-d500"></canvas><div class="tank-center"><div class="tank-pct">12%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">3.000 / 25.000 L</div><div class="tank-status status-critical">Crítico</div></div>
-  </div></section>
-  <section class="section"><div class="section-label">Volume e mix</div><div class="grid-2">
-    <div class="card"><div class="card-header"><div class="card-title">Volume diário por combustível</div><span class="chip chip-blue">7 dias</span></div><div class="chart-wrap" style="height:240px"><canvas id="chart-linha"></canvas></div></div>
-    <div class="card"><div class="card-header"><div class="card-title">Mix de produtos</div><span class="chip chip-green">% volume</span></div><div class="chart-wrap" style="height:240px"><canvas id="chart-donut"></canvas></div></div>
-  </div></section>
-  <section class="section"><div class="section-label">Faturamento e preços</div><div class="grid-3">
-    <div class="card"><div class="card-header"><div class="card-title">Faturamento diário</div><span class="chip chip-green">4 semanas</span></div><div class="chart-wrap" style="height:210px"><canvas id="chart-barras"></canvas></div></div>
-    <div class="card"><div class="card-header"><div class="card-title">Variação de preços</div><span class="chip chip-amber">R$/L</span></div><div class="chart-wrap" style="height:210px"><canvas id="chart-preco"></canvas></div></div>
-    <div class="card"><div class="card-header"><div class="card-title">Por bomba</div><span class="chip chip-blue">Hoje</span></div><div class="chart-wrap" style="height:210px"><canvas id="chart-bomba"></canvas></div></div>
-  </div></section>
-  <section class="section"><div class="section-label">Resumo operacional</div><div class="grid-2-r">
-    <div class="card"><div class="card-header"><div class="card-title">Resumo por combustível</div><span class="chip chip-green">Hoje</span></div>
-    <table><thead><tr><th>Produto</th><th style="text-align:right">Vendido</th><th style="text-align:right">Faturamento</th><th style="text-align:right">R$/L</th><th style="text-align:right">Variação</th></tr></thead>
-    <tbody>
-      <tr><td><span class="dot" style="background:var(--fuel-gc)"></span>Gasolina Comum</td><td class="num">4.820 L</td><td class="num">R$ 28.437</td><td class="num">5,90</td><td class="num" style="color:var(--green)">+0,3%</td></tr>
-      <tr><td><span class="dot" style="background:var(--fuel-ga)"></span>Gasolina Aditivada</td><td class="num">3.210 L</td><td class="num">R$ 20.544</td><td class="num">6,40</td><td class="num" style="color:var(--green)">+0,1%</td></tr>
-      <tr><td><span class="dot" style="background:var(--fuel-et)"></span>Etanol</td><td class="num">2.950 L</td><td class="num">R$ 10.620</td><td class="num">3,60</td><td class="num" style="color:var(--red)">+2,1%</td></tr>
-      <tr><td><span class="dot" style="background:var(--fuel-d10)"></span>Diesel S10</td><td class="num">5.640 L</td><td class="num">R$ 33.840</td><td class="num">6,00</td><td class="num" style="color:var(--green)">+0,2%</td></tr>
-      <tr><td><span class="dot" style="background:var(--fuel-d500)"></span>Diesel S500</td><td class="num">1.230 L</td><td class="num">R$ 6.888</td><td class="num">5,60</td><td class="num" style="color:var(--green)">+0,1%</td></tr>
-    </tbody></table></div>
-    <div class="card"><div class="card-header"><div class="card-title">Fluxo por hora</div><span class="chip chip-blue">Hoje</span></div><div class="chart-wrap" style="height:240px"><canvas id="chart-hora"></canvas></div></div>
-  </div></section>
+  <div class="alerts fade-in" style="animation-delay:.05s">
+    <div class="alert alert--critical"><span class="alert-icon">⚠</span>Diesel S500 abaixo de 15% — solicitar reabastecimento</div>
+    <div class="alert alert--warning"><span class="alert-icon">↑</span>Variação de estoque do Etanol acima do esperado (+2,1%)</div>
+    <div class="alert alert--ok"><span class="alert-icon">✓</span>Todas as bombas operando normalmente</div>
+  </div>
+  <section class="section">
+    <div class="section-label">Indicadores do dia</div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Volume vendido</div><div class="kpi-value" id="kpi-vol">—</div><div class="kpi-meta"><span class="badge-up">▲ 8,4%</span> vs ontem</div><div class="kpi-accent-bar" style="background:var(--blue)"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Faturamento</div><div class="kpi-value" id="kpi-fat">—</div><div class="kpi-meta"><span class="badge-up">▲ 11,2%</span> vs ontem</div><div class="kpi-accent-bar" style="background:var(--green)"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Abastecimentos</div><div class="kpi-value" id="kpi-abs">—</div><div class="kpi-meta"><span class="badge-up">▲ 5,7%</span> vs ontem</div><div class="kpi-accent-bar" style="background:#8b5cf6"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Preço médio / L</div><div class="kpi-value" id="kpi-preco">—</div><div class="kpi-meta"><span class="badge-flat">— </span> estável esta semana</div><div class="kpi-accent-bar" style="background:var(--amber)"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Variação de estoque</div><div class="kpi-value" id="kpi-var">—</div><div class="kpi-meta"><span class="badge-down">↑</span> Etanol — monitorar</div><div class="kpi-accent-bar" style="background:var(--red)"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Bombas ativas</div><div class="kpi-value" id="kpi-bombas">—</div><div class="kpi-meta"><span class="badge-up">✓</span> 100% disponíveis</div><div class="kpi-accent-bar" style="background:var(--green)"></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-label">Nível dos tanques</div>
+    <div class="tanks-grid">
+      <div class="tank-card"><div class="tank-name">Gasolina Comum</div><div class="tank-gauge-wrap"><canvas id="g-gc"></canvas><div class="tank-center"><div class="tank-pct" id="pct-gc">72%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">18.000 / 25.000 L</div><div class="tank-status status-ok">Normal</div></div>
+      <div class="tank-card"><div class="tank-name">Gasolina Aditivada</div><div class="tank-gauge-wrap"><canvas id="g-ga"></canvas><div class="tank-center"><div class="tank-pct" id="pct-ga">58%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">14.500 / 25.000 L</div><div class="tank-status status-ok">Normal</div></div>
+      <div class="tank-card"><div class="tank-name">Etanol</div><div class="tank-gauge-wrap"><canvas id="g-et"></canvas><div class="tank-center"><div class="tank-pct" id="pct-et">45%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">11.250 / 25.000 L</div><div class="tank-status status-low">Atenção</div></div>
+      <div class="tank-card"><div class="tank-name">Diesel S10</div><div class="tank-gauge-wrap"><canvas id="g-d10"></canvas><div class="tank-center"><div class="tank-pct" id="pct-d10">83%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">20.750 / 25.000 L</div><div class="tank-status status-ok">Normal</div></div>
+      <div class="tank-card"><div class="tank-name">Diesel S500</div><div class="tank-gauge-wrap"><canvas id="g-d500"></canvas><div class="tank-center"><div class="tank-pct" id="pct-d500">12%</div><div class="tank-unit">cheio</div></div></div><div class="tank-vol">3.000 / 25.000 L</div><div class="tank-status status-critical">Crítico</div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-label">Volume e mix de produtos</div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><div class="card-title">Volume diário por combustível</div><span class="chip chip-blue">Últimos 7 dias</span></div><div class="chart-wrap" style="height:240px"><canvas id="chart-linha"></canvas></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Mix de produtos — Hoje</div><span class="chip chip-green">% volume</span></div><div class="chart-wrap" style="height:240px"><canvas id="chart-donut"></canvas></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-label">Faturamento e preços</div>
+    <div class="grid-3">
+      <div class="card"><div class="card-header"><div class="card-title">Faturamento diário</div><span class="chip chip-green">Últimas 4 semanas</span></div><div class="chart-wrap" style="height:210px"><canvas id="chart-barras"></canvas></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Variação de preços</div><span class="chip chip-amber">R$/L</span></div><div class="chart-wrap" style="height:210px"><canvas id="chart-preco"></canvas></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Atendimentos por bomba</div><span class="chip chip-blue">Hoje</span></div><div class="chart-wrap" style="height:210px"><canvas id="chart-bomba"></canvas></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-label">Resumo operacional</div>
+    <div class="grid-2-r">
+      <div class="card"><div class="card-header"><div class="card-title">Resumo por combustível — Hoje</div><span class="chip chip-green">Atualizado</span></div>
+      <table><thead><tr><th>Produto</th><th style="text-align:right">Vendido</th><th style="text-align:right">Faturamento</th><th style="text-align:right">R$/L</th><th style="text-align:right">Variação</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:var(--fuel-gc)"></span>Gasolina Comum</td><td class="num">4.820 L</td><td class="num">R$ 28.437</td><td class="num">5,90</td><td class="num" style="color:var(--green)">+0,3%</td></tr>
+        <tr><td><span class="dot" style="background:var(--fuel-ga)"></span>Gasolina Aditivada</td><td class="num">3.210 L</td><td class="num">R$ 20.544</td><td class="num">6,40</td><td class="num" style="color:var(--green)">+0,1%</td></tr>
+        <tr><td><span class="dot" style="background:var(--fuel-et)"></span>Etanol</td><td class="num">2.950 L</td><td class="num">R$ 10.620</td><td class="num">3,60</td><td class="num" style="color:var(--red)">+2,1%</td></tr>
+        <tr><td><span class="dot" style="background:var(--fuel-d10)"></span>Diesel S10</td><td class="num">5.640 L</td><td class="num">R$ 33.840</td><td class="num">6,00</td><td class="num" style="color:var(--green)">+0,2%</td></tr>
+        <tr><td><span class="dot" style="background:var(--fuel-d500)"></span>Diesel S500</td><td class="num">1.230 L</td><td class="num">R$ 6.888</td><td class="num">5,60</td><td class="num" style="color:var(--green)">+0,1%</td></tr>
+      </tbody></table></div>
+      <div class="card"><div class="card-header"><div class="card-title">Fluxo de abastecimentos por hora</div><span class="chip chip-blue">Hoje</span></div><div class="chart-wrap" style="height:240px"><canvas id="chart-hora"></canvas></div></div>
+    </div>
+  </section>
 </main>
 <footer><span>Desenvolvido por</span><strong>Solusete</strong><span>— Soluções em Gestão de Combustível · © 2025</span></footer>
 <script>
+/* ── CHART DEFAULTS ── */
 Chart.defaults.color='#64748b';Chart.defaults.borderColor='#1e2a3a';Chart.defaults.font.family="'Inter','Segoe UI',system-ui,sans-serif";Chart.defaults.font.size=11.5;Chart.defaults.plugins.tooltip.backgroundColor='#1a2235';Chart.defaults.plugins.tooltip.borderColor='#263044';Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.padding=10;Chart.defaults.plugins.tooltip.cornerRadius=6;Chart.defaults.plugins.tooltip.titleColor='#f1f5f9';Chart.defaults.plugins.tooltip.bodyColor='#94a3b8';Chart.defaults.plugins.legend.labels.boxWidth=8;Chart.defaults.plugins.legend.labels.padding=14;Chart.defaults.plugins.legend.labels.usePointStyle=true;
 const FC={gc:'#3b82f6',ga:'#8b5cf6',et:'#22c55e',d10:'#f59e0b',d500:'#f97316'};
-const DIAS=['Seg','Ter','Qua','Qui','Sex','Sab','Dom'];
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+/* ── CLOCK ── */
 function tick(){const n=new Date();document.getElementById('clock').textContent=n.toLocaleTimeString('pt-BR');document.getElementById('dateBadge').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});}
 setInterval(tick,1000);tick();
+/* ── COUNTER ── */
 function counter(el,to,dur,fmt){const s=performance.now();(function step(n){const p=Math.min((n-s)/dur,1),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(step);})(s);}
-window.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{counter(document.getElementById('kpi-vol'),17850,1600,v=>Math.round(v).toLocaleString('pt-BR')+' L');counter(document.getElementById('kpi-fat'),100329,1800,v=>'R$ '+Math.round(v).toLocaleString('pt-BR'));counter(document.getElementById('kpi-abs'),412,1400,v=>Math.round(v));counter(document.getElementById('kpi-preco'),5.61,1200,v=>'R$ '+v.toFixed(2).replace('.',','));counter(document.getElementById('kpi-var'),0.82,1000,v=>v.toFixed(2).replace('.',',')+' %');document.getElementById('kpi-bombas').textContent='8 / 8';},200);});
-[{id:'gc',pct:72,color:FC.gc},{id:'ga',pct:58,color:FC.ga},{id:'et',pct:45,color:FC.et},{id:'d10',pct:83,color:FC.d10},{id:'d500',pct:12,color:FC.d500}].forEach(({id,pct,color})=>{new Chart(document.getElementById('g-'+id).getContext('2d'),{type:'doughnut',data:{datasets:[{data:[pct,100-pct],backgroundColor:[color,'#1e2a3a'],borderWidth:0,borderRadius:4}]},options:{cutout:'74%',rotation:-90,circumference:360,animation:{duration:900,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{enabled:false}}}});});
-(function(){const ctx=document.getElementById('chart-linha').getContext('2d');new Chart(ctx,{type:'line',data:{labels:DIAS,datasets:[{label:'Gas. Comum',data:[4200,4800,4500,5100,4700,4820,5200],borderColor:FC.gc,backgroundColor:'transparent',tension:.35,pointRadius:3,borderWidth:2},{label:'Gas. Aditivada',data:[3000,3200,2900,3500,3100,3210,3400],borderColor:FC.ga,backgroundColor:'transparent',tension:.35,pointRadius:3,borderWidth:2},{label:'Etanol',data:[2700,2500,3000,2800,3100,2950,2750],borderColor:FC.et,backgroundColor:'transparent',tension:.35,pointRadius:3,borderWidth:2},{label:'Diesel S10',data:[5000,5400,5100,5800,5500,5640,5900],borderColor:FC.d10,backgroundColor:'transparent',tension:.35,pointRadius:3,borderWidth:2},{label:'Diesel S500',data:[1100,1200,1050,1300,1150,1230,1180],borderColor:FC.d500,backgroundColor:'transparent',tension:.35,pointRadius:3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:'#1e2a3a'}},y:{grid:{color:'#1e2a3a'},ticks:{callback:v=>(v/1000).toFixed(1)+'k L'}}}}});})();
-(function(){const ctx=document.getElementById('chart-donut').getContext('2d');new Chart(ctx,{type:'doughnut',data:{labels:['Gas. Comum','Gas. Aditivada','Etanol','Diesel S10','Diesel S500'],datasets:[{data:[27,18,16.5,31.5,7],backgroundColor:Object.values(FC),borderColor:'#1a2235',borderWidth:2,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right'}}}});})();
-(function(){const ctx=document.getElementById('chart-barras').getContext('2d');const labels=Array.from({length:28},(_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});});const data=[82,91,78,95,88,97,73,84,92,80,99,86,101,77,90,95,83,107,92,110,81,96,103,89,115,98,108,100].map(v=>v*1000);new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Faturamento',data,backgroundColor:'rgba(34,197,94,.5)',borderColor:'rgba(34,197,94,.8)',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6,maxRotation:0}},y:{grid:{color:'#1e2a3a'},ticks:{callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}});})();
-(function(){const ctx=document.getElementById('chart-preco').getContext('2d');new Chart(ctx,{type:'line',data:{labels:DIAS,datasets:[{label:'Gas. Comum',data:[5.85,5.88,5.90,5.89,5.91,5.90,5.92],borderColor:FC.gc,backgroundColor:'rgba(59,130,246,.1)',tension:.35,fill:true,borderWidth:1.5,pointRadius:2.5},{label:'Etanol',data:[3.55,3.58,3.57,3.60,3.59,3.60,3.61],borderColor:FC.et,backgroundColor:'rgba(34,197,94,.1)',tension:.35,fill:true,borderWidth:1.5,pointRadius:2.5},{label:'Diesel S10',data:[5.95,5.98,6.00,6.02,5.99,6.00,6.03],borderColor:FC.d10,backgroundColor:'rgba(245,158,11,.1)',tension:.35,fill:true,borderWidth:1.5,pointRadius:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:'#1e2a3a'}},y:{grid:{color:'#1e2a3a'},ticks:{callback:v=>'R$'+v.toFixed(2).replace('.',',')}}}}}});})();
-(function(){const ctx=document.getElementById('chart-bomba').getContext('2d');new Chart(ctx,{type:'bar',data:{labels:['Bomba 1','Bomba 2','Bomba 3','Bomba 4','Bomba 5','Bomba 6','Bomba 7','Bomba 8'],datasets:[{label:'Atendimentos',data:[62,58,71,45,68,53,77,42],backgroundColor:'rgba(59,130,246,.5)',borderColor:'rgba(59,130,246,.8)',borderWidth:1,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2a3a'}},y:{grid:{display:false}}}}});})();
-(function(){const ctx=document.getElementById('chart-hora').getContext('2d');const hours=Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+'h');const data=[2,1,0,0,1,3,8,19,27,31,35,38,41,37,34,30,28,33,39,35,26,17,10,5];const grad=ctx.createLinearGradient(0,0,0,260);grad.addColorStop(0,'rgba(59,130,246,.35)');grad.addColorStop(1,'rgba(59,130,246,0)');new Chart(ctx,{type:'line',data:{labels:hours,datasets:[{label:'Abastecimentos',data,borderColor:'#3b82f6',backgroundColor:grad,tension:.4,fill:true,borderWidth:2,pointRadius:2,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2a3a'},ticks:{maxTicksLimit:8}},y:{grid:{color:'#1e2a3a'}}}}});})();
+/* Inicia contadores imediatamente (script ao final do body, DOM ja pronto) */
+setTimeout(function(){
+  counter(document.getElementById('kpi-vol'),17850,1600,function(v){return Math.round(v).toLocaleString('pt-BR')+' L';});
+  counter(document.getElementById('kpi-fat'),100329,1800,function(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR');});
+  counter(document.getElementById('kpi-abs'),412,1400,function(v){return Math.round(v);});
+  counter(document.getElementById('kpi-preco'),5.61,1200,function(v){return 'R$ '+v.toFixed(2).replace('.',',');});
+  counter(document.getElementById('kpi-var'),0.82,1000,function(v){return v.toFixed(2).replace('.',',')+' %';});
+  document.getElementById('kpi-bombas').textContent='8 / 8';
+},300);
+/* ── TANQUES ── */
+[{id:'gc',pct:72,color:FC.gc},{id:'ga',pct:58,color:FC.ga},{id:'et',pct:45,color:FC.et},{id:'d10',pct:83,color:FC.d10},{id:'d500',pct:12,color:FC.d500}].forEach(function(t){new Chart(document.getElementById('g-'+t.id).getContext('2d'),{type:'doughnut',data:{datasets:[{data:[t.pct,100-t.pct],backgroundColor:[t.color,'#1e2a3a'],borderWidth:0,borderRadius:4}]},options:{cutout:'74%',rotation:-90,circumference:360,animation:{duration:900,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{enabled:false}}}});});
+/* ── LINHA ── */
+(function(){var ctx=document.getElementById('chart-linha').getContext('2d');new Chart(ctx,{type:'line',data:{labels:DIAS,datasets:[{label:'Gas. Comum',data:[4200,4800,4500,5100,4700,4820,5200],borderColor:FC.gc,backgroundColor:'transparent',tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2},{label:'Gas. Aditivada',data:[3000,3200,2900,3500,3100,3210,3400],borderColor:FC.ga,backgroundColor:'transparent',tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2},{label:'Etanol',data:[2700,2500,3000,2800,3100,2950,2750],borderColor:FC.et,backgroundColor:'transparent',tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2},{label:'Diesel S10',data:[5000,5400,5100,5800,5500,5640,5900],borderColor:FC.d10,backgroundColor:'transparent',tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2},{label:'Diesel S500',data:[1100,1200,1050,1300,1150,1230,1180],borderColor:FC.d500,backgroundColor:'transparent',tension:.35,pointRadius:3,pointHoverRadius:5,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},animation:{duration:900},plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:'#1e2a3a'}},y:{grid:{color:'#1e2a3a'},ticks:{callback:function(v){return(v/1000).toFixed(1)+'k L';}}}}}});})();
+/* ── DONUT ── */
+(function(){var ctx=document.getElementById('chart-donut').getContext('2d');new Chart(ctx,{type:'doughnut',data:{labels:['Gas. Comum','Gas. Aditivada','Etanol','Diesel S10','Diesel S500'],datasets:[{data:[27,18,16.5,31.5,7],backgroundColor:Object.values(FC),borderColor:'#1a2235',borderWidth:2,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',animation:{duration:900,easing:'easeOutQuart'},plugins:{legend:{position:'right'},tooltip:{callbacks:{label:function(c){return' '+c.label+': '+c.raw+'%';}}}}}});})();
+/* ── BARRAS ── */
+(function(){var ctx=document.getElementById('chart-barras').getContext('2d');var labels=[];for(var i=0;i<28;i++){var d=new Date();d.setDate(d.getDate()-27+i);labels.push(d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}));}var data=[82,91,78,95,88,97,73,84,92,80,99,86,101,77,90,95,83,107,92,110,81,96,103,89,115,98,108,100].map(function(v){return v*1000;});new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[{label:'Faturamento',data:data,backgroundColor:'rgba(34,197,94,.5)',borderColor:'rgba(34,197,94,.8)',borderWidth:1,borderRadius:3,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return' R$ '+c.raw.toLocaleString('pt-BR');}}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6,maxRotation:0}},y:{grid:{color:'#1e2a3a'},ticks:{callback:function(v){return'R$ '+(v/1000).toFixed(0)+'k';}}}}}});})();
+/* ── PRECO ── */
+(function(){var ctx=document.getElementById('chart-preco').getContext('2d');var g=function(h){var gr=ctx.createLinearGradient(0,0,0,220);gr.addColorStop(0,h+'40');gr.addColorStop(1,h+'00');return gr;};new Chart(ctx,{type:'line',data:{labels:DIAS,datasets:[{label:'Gas. Comum',data:[5.85,5.88,5.90,5.89,5.91,5.90,5.92],borderColor:FC.gc,backgroundColor:g('#3b82f6'),tension:.35,fill:true,borderWidth:1.5,pointRadius:2.5},{label:'Etanol',data:[3.55,3.58,3.57,3.60,3.59,3.60,3.61],borderColor:FC.et,backgroundColor:g('#22c55e'),tension:.35,fill:true,borderWidth:1.5,pointRadius:2.5},{label:'Diesel S10',data:[5.95,5.98,6.00,6.02,5.99,6.00,6.03],borderColor:FC.d10,backgroundColor:g('#f59e0b'),tension:.35,fill:true,borderWidth:1.5,pointRadius:2.5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:900},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return' R$ '+c.raw.toFixed(2).replace('.',',');}}}},scales:{x:{grid:{color:'#1e2a3a'}},y:{grid:{color:'#1e2a3a'},ticks:{callback:function(v){return'R$ '+v.toFixed(2).replace('.',',');}}}}}});})();
+/* ── BOMBA ── */
+(function(){var ctx=document.getElementById('chart-bomba').getContext('2d');new Chart(ctx,{type:'bar',data:{labels:['Bomba 1','Bomba 2','Bomba 3','Bomba 4','Bomba 5','Bomba 6','Bomba 7','Bomba 8'],datasets:[{label:'Atendimentos',data:[62,58,71,45,68,53,77,42],backgroundColor:'rgba(59,130,246,.5)',borderColor:'rgba(59,130,246,.8)',borderWidth:1,borderRadius:3,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2a3a'}},y:{grid:{display:false}}}}});})();
+/* ── HORA ── */
+(function(){var ctx=document.getElementById('chart-hora').getContext('2d');var hours=[];for(var i=0;i<24;i++){hours.push((i<10?'0':'')+i+'h');}var data=[2,1,0,0,1,3,8,19,27,31,35,38,41,37,34,30,28,33,39,35,26,17,10,5];var grad=ctx.createLinearGradient(0,0,0,260);grad.addColorStop(0,'rgba(59,130,246,.35)');grad.addColorStop(1,'rgba(59,130,246,0)');new Chart(ctx,{type:'line',data:{labels:hours,datasets:[{label:'Abastecimentos',data:data,borderColor:'#3b82f6',backgroundColor:grad,tension:.4,fill:true,borderWidth:2,pointRadius:2,pointHoverRadius:5}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:900},plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2a3a'},ticks:{maxTicksLimit:8}},y:{grid:{color:'#1e2a3a'}}}}});})();
 </script>
 </body>
-</html>
+                                                                                                                                                              </html>
